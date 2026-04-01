@@ -1,0 +1,167 @@
+'use client';
+import { type Node, type Edge } from '@xyflow/react';
+
+export const STATIC_NODES: Node[] = [
+  {
+    id: 'trigger-1',
+    type: 'trigger',
+    position: { x: 360, y: 20 },
+    data: { label: 'Employee Join Request' },
+  },
+  {
+    id: 'process-1',
+    type: 'process',
+    position: { x: 330, y: 130 },
+    data: {
+      label: 'Validate Employee Data',
+      description: 'Check required fields & documents',
+      color: '#3b82f6',
+    },
+  },
+  {
+    id: 'decision-1',
+    type: 'decision',
+    position: { x: 340, y: 270 },
+    data: { label: 'Employee Type?' },
+  },
+  {
+    id: 'process-2',
+    type: 'process',
+    position: { x: 80, y: 420 },
+    data: {
+      label: 'Full-Time Onboarding',
+      description: 'Create profile, assign benefits',
+      color: '#8b5cf6',
+    },
+  },
+  {
+    id: 'process-3',
+    type: 'process',
+    position: { x: 570, y: 420 },
+    data: {
+      label: 'Contractor Setup',
+      description: 'Create contract, set access period',
+      color: '#f59e0b',
+    },
+  },
+  {
+    id: 'process-4',
+    type: 'process',
+    position: { x: 80, y: 560 },
+    data: {
+      label: 'Assign Department & Manager',
+      description: 'Department assignment & reporting line',
+      color: '#10b981',
+    },
+  },
+  {
+    id: 'process-5',
+    type: 'process',
+    position: { x: 570, y: 560 },
+    data: {
+      label: 'Set Access Level & Tools',
+      description: 'System permissions & tool provisioning',
+      color: '#f59e0b',
+    },
+  },
+  {
+    id: 'process-6',
+    type: 'process',
+    position: { x: 330, y: 700 },
+    data: {
+      label: 'Send Welcome Email & Kit',
+      description: 'Onboarding materials & schedule',
+      color: '#3b82f6',
+    },
+  },
+  {
+    id: 'end-1',
+    type: 'end',
+    position: { x: 376, y: 840 },
+    data: { label: 'Onboarding Complete' },
+  },
+];
+
+export const STATIC_EDGES: Edge[] = [
+  {
+    id: 'e1-2',
+    source: 'trigger-1',
+    target: 'process-1',
+    animated: true,
+    deletable: true,
+    style: { stroke: '#5534A5', strokeWidth: 2 },
+    markerStart: 'arrow',
+  },
+  {
+    id: 'e2-3',
+    source: 'process-1',
+    target: 'decision-1',
+    animated: true,
+    deletable: true,
+    style: { stroke: '#5534A5', strokeWidth: 2 },
+  },
+  {
+    id: 'e3-4',
+    source: 'decision-1',
+    sourceHandle: 'yes',
+    target: 'process-2',
+    animated: true,
+    deletable: true,
+    label: 'Full-Time',
+    labelStyle: { fill: '#8b5cf6', fontSize: 11, fontWeight: 600 },
+    labelBgStyle: { fill: '#f5f3ff', fillOpacity: 0.9 },
+    style: { stroke: '#8b5cf6', strokeWidth: 2 },
+  },
+  {
+    id: 'e3-5',
+    source: 'decision-1',
+    sourceHandle: 'no',
+    target: 'process-3',
+    animated: true,
+    deletable: true,
+    label: 'Contractor',
+    labelStyle: { fill: '#f59e0b', fontSize: 11, fontWeight: 600 },
+    labelBgStyle: { fill: '#fffbeb', fillOpacity: 0.9 },
+    style: { stroke: '#f59e0b', strokeWidth: 2 },
+  },
+  {
+    id: 'e4-6',
+    source: 'process-2',
+    target: 'process-4',
+    animated: true,
+    deletable: true,
+    style: { stroke: '#8b5cf6', strokeWidth: 2 },
+  },
+  {
+    id: 'e5-7',
+    source: 'process-3',
+    target: 'process-5',
+    animated: true,
+    deletable: true,
+    style: { stroke: '#f59e0b', strokeWidth: 2 },
+  },
+  {
+    id: 'e6-8',
+    source: 'process-4',
+    target: 'process-6',
+    animated: true,
+    deletable: true,
+    style: { stroke: '#5534A5', strokeWidth: 2 },
+  },
+  {
+    id: 'e7-8',
+    source: 'process-5',
+    target: 'process-6',
+    animated: true,
+    deletable: true,
+    style: { stroke: '#5534A5', strokeWidth: 2 },
+  },
+  {
+    id: 'e8-9',
+    source: 'process-6',
+    target: 'end-1',
+    animated: true,
+    deletable: true,
+    style: { stroke: '#10b981', strokeWidth: 2 },
+  },
+];
