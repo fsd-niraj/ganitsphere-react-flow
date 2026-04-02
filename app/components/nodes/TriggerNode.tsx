@@ -4,7 +4,7 @@ import { Handle, Position, type NodeProps, type Node } from '@xyflow/react'
 
 export type TriggerNodeType = Node<{ label: string }, 'trigger'>
 
-export default function TriggerNode({ data }: NodeProps<TriggerNodeType>) {
+export default function TriggerNode({ data, selected }: NodeProps<TriggerNodeType>) {
   return (
     <div className="relative">
       <div
@@ -12,9 +12,13 @@ export default function TriggerNode({ data }: NodeProps<TriggerNodeType>) {
         style={{
           background: 'linear-gradient(135deg, #6d28d9 0%, #4f46e5 100%)',
           minWidth: 180,
+          boxShadow: selected
+            ? '0 0 0 3px #6d28d9, 0 4px 20px rgba(109,40,217,0.5)'
+            : '0 4px 12px rgba(109,40,217,0.3)',
+          transition: 'box-shadow 0.15s ease',
         }}
       >
-        <span className="text-lg">+</span>
+        <span className="text-lg">⚡️</span>
         <span className="text-white text-sm font-semibold tracking-wide whitespace-nowrap">
           {data.label}
         </span>

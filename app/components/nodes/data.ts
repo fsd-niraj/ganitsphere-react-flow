@@ -89,7 +89,7 @@ export const STATIC_EDGES: Edge[] = [
     target: 'process-1',
     animated: true,
     deletable: true,
-    style: { stroke: '#5534A5', strokeWidth: 2 },
+    style: { stroke: '#5534A5', strokeWidth: 2, strokeLinecap: 'round' },
     markerStart: 'arrow',
   },
   {
@@ -98,7 +98,7 @@ export const STATIC_EDGES: Edge[] = [
     target: 'decision-1',
     animated: true,
     deletable: true,
-    style: { stroke: '#5534A5', strokeWidth: 2 },
+    style: { stroke: '#5534A5', strokeWidth: 2, strokeLinecap: 'round' },
   },
   {
     id: 'e3-4',
@@ -110,7 +110,7 @@ export const STATIC_EDGES: Edge[] = [
     label: 'Full-Time',
     labelStyle: { fill: '#8b5cf6', fontSize: 11, fontWeight: 600 },
     labelBgStyle: { fill: '#f5f3ff', fillOpacity: 0.9 },
-    style: { stroke: '#8b5cf6', strokeWidth: 2 },
+    style: { stroke: '#8b5cf6', strokeWidth: 2, strokeLinecap: 'round' },
   },
   {
     id: 'e3-5',
@@ -122,7 +122,7 @@ export const STATIC_EDGES: Edge[] = [
     label: 'Contractor',
     labelStyle: { fill: '#f59e0b', fontSize: 11, fontWeight: 600 },
     labelBgStyle: { fill: '#fffbeb', fillOpacity: 0.9 },
-    style: { stroke: '#f59e0b', strokeWidth: 2 },
+    style: { stroke: '#f59e0b', strokeWidth: 2, strokeLinecap: 'round' },
   },
   {
     id: 'e4-6',
@@ -130,7 +130,7 @@ export const STATIC_EDGES: Edge[] = [
     target: 'process-4',
     animated: true,
     deletable: true,
-    style: { stroke: '#8b5cf6', strokeWidth: 2 },
+    style: { stroke: '#8b5cf6', strokeWidth: 2, strokeLinecap: 'round' },
   },
   {
     id: 'e5-7',
@@ -138,7 +138,7 @@ export const STATIC_EDGES: Edge[] = [
     target: 'process-5',
     animated: true,
     deletable: true,
-    style: { stroke: '#f59e0b', strokeWidth: 2 },
+    style: { stroke: '#f59e0b', strokeWidth: 2, strokeLinecap: 'round' },
   },
   {
     id: 'e6-8',
@@ -146,7 +146,7 @@ export const STATIC_EDGES: Edge[] = [
     target: 'process-6',
     animated: true,
     deletable: true,
-    style: { stroke: '#5534A5', strokeWidth: 2 },
+    style: { stroke: '#5534A5', strokeWidth: 2, strokeLinecap: 'round' },
   },
   {
     id: 'e7-8',
@@ -154,7 +154,7 @@ export const STATIC_EDGES: Edge[] = [
     target: 'process-6',
     animated: true,
     deletable: true,
-    style: { stroke: '#5534A5', strokeWidth: 2 },
+    style: { stroke: '#5534A5', strokeWidth: 2, strokeLinecap: 'round' },
   },
   {
     id: 'e8-9',
@@ -162,6 +162,10 @@ export const STATIC_EDGES: Edge[] = [
     target: 'end-1',
     animated: true,
     deletable: true,
-    style: { stroke: '#10b981', strokeWidth: 2 },
+    style: {
+      stroke: '#10b981',
+      strokeWidth: 2,
+      strokeLinecap: 'round',
+    },
   },
 ];

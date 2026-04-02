@@ -4,14 +4,18 @@ import { Handle, Position, type NodeProps, type Node } from '@xyflow/react'
 
 export type DecisionNodeType = Node<{ label: string }, 'decision'>
 
-export default function DecisionNode({ data }: NodeProps<DecisionNodeType>) {
+export default function DecisionNode({ data, selected }: NodeProps<DecisionNodeType>) {
   return (
     <div className="relative flex items-center justify-center" style={{ width: 160, height: 96 }}>
       <div
-        className="absolute inset-0 shadow-lg"
+        className="absolute inset-0"
         style={{
           backgroundColor: '#fbbf24',
           clipPath: 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)',
+          filter: selected
+            ? 'drop-shadow(0 0 6px #f59e0b) drop-shadow(0 0 2px #f59e0b)'
+            : 'drop-shadow(0 2px 4px rgba(0,0,0,0.15))',
+          transition: 'filter 0.15s ease',
         }}
       />
       <span

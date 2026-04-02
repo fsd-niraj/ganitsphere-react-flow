@@ -16,6 +16,7 @@ import {
   applyNodeChanges,
   applyEdgeChanges,
   addEdge,
+  NodeTypes
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 
@@ -25,7 +26,7 @@ import DecisionNode from './nodes/DecisionNode'
 import EndNode from './nodes/EndNode'
 import { STATIC_EDGES, STATIC_NODES } from './nodes/data'
 
-const nodeTypes = {
+const nodeTypes: NodeTypes = {
   trigger: TriggerNode,
   process: ProcessNode,
   decision: DecisionNode,
@@ -35,9 +36,18 @@ const nodeTypes = {
 interface PendingNode {
   sourceId: string
   sourceHandleId: string | null
+  sourceColor: string
   screenX: number
   screenY: number
   flowPosition: { x: number; y: number }
+}
+
+function getNodeColor(node: Node, handleId?: string | null): string {
+  if (node.type === 'trigger') return '#5534A5'
+  if (node.type === 'process') return (node.data as any).color || '#3b82f6'
+  if (node.type === 'decision') return handleId === 'yes' ? '#8b5cf6' : '#f59e0b'
+  if (node.type === 'end') return '#10b981'
+  return '#5534A5'
 }
 
 interface FlowCanvasProps {
@@ -52,6 +62,8 @@ function FlowEditor({ isGenerating, hasFlow, prompt }: FlowCanvasProps) {
   const [edges, setEdges] = useState<Edge[]>(STATIC_EDGES)
   const [pendingNode, setPendingNode] = useState<PendingNode | null>(null)
   const [newLabel, setNewLabel] = useState('')
+  const [newDescription, setNewDescription] = useState('')
+  const [newEdgeLabel, setNewEdgeLabel] = useState('')
   const labelInputRef = useRef<HTMLInputElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
 
@@ -66,7 +78,7 @@ function FlowEditor({ isGenerating, hasFlow, prompt }: FlowCanvasProps) {
   const onConnect = useCallback(
     (connection: Connection) =>
       setEdges((eds) =>
-        addEdge({ ...connection, animated: true, style: { stroke: '#5534A5', strokeWidth: 2 } }, eds)
+        addEdge({ ...connection, animated: true, style: { stroke: '#5534A5', strokeWidth: 2, strokeLinecap: "round" } }, eds)
       ),
     []
   )
@@ -81,14 +93,18 @@ function FlowEditor({ isGenerating, hasFlow, prompt }: FlowCanvasProps) {
 
       const flowPos = screenToFlowPosition({ x: clientX, y: clientY })
 
+      const handleId = connectionState.fromHandle?.id ?? null
       setPendingNode({
         sourceId: connectionState.fromNode.id,
-        sourceHandleId: connectionState.fromHandle?.id ?? null,
+        sourceHandleId: handleId,
+        sourceColor: getNodeColor(connectionState.fromNode, handleId),
         screenX: clientX,
         screenY: clientY,
         flowPosition: flowPos,
       })
       setNewLabel('')
+      setNewDescription('')
+      setNewEdgeLabel('')
       setTimeout(() => labelInputRef.current?.focus(), 60)
     },
     [screenToFlowPosition]
@@ -98,37 +114,50 @@ function FlowEditor({ isGenerating, hasFlow, prompt }: FlowCanvasProps) {
     if (!pendingNode || !newLabel.trim()) return
 
     const newId = `node-${Date.now()}`
+    const { sourceColor } = pendingNode
     const newNode: Node = {
       id: newId,
       type: 'process',
       position: pendingNode.flowPosition,
-      data: { label: newLabel.trim(), description: '', color: '#5534A5' },
+      data: { label: newLabel.trim(), description: newDescription.trim(), color: sourceColor },
     }
+    const edgeLabel = newEdgeLabel.trim()
     const newEdge: Edge = {
       id: `e-${pendingNode.sourceId}-${newId}`,
       source: pendingNode.sourceId,
       ...(pendingNode.sourceHandleId ? { sourceHandle: pendingNode.sourceHandleId } : {}),
       target: newId,
       animated: true,
-      style: { stroke: '#5534A5', strokeWidth: 2 },
+      style: { stroke: sourceColor, strokeWidth: 2, strokeLinecap: 'round' },
+      ...(edgeLabel
+        ? {
+          label: edgeLabel,
+          labelStyle: { fill: sourceColor, fontSize: 11, fontWeight: 600 },
+          labelBgStyle: { fill: 'sourceColor', fillOpacity: 0.9 },
+        }
+        : {}),
     }
 
     setNodes((nds) => [...nds, newNode])
     setEdges((eds) => [...eds, newEdge])
     setPendingNode(null)
     setNewLabel('')
-  }, [pendingNode, newLabel])
+    setNewDescription('')
+    setNewEdgeLabel('')
+  }, [pendingNode, newLabel, newDescription, newEdgeLabel])
 
   const handleCancelNode = useCallback(() => {
     setPendingNode(null)
     setNewLabel('')
+    setNewDescription('')
+    setNewEdgeLabel('')
   }, [])
 
   const inputStyle = pendingNode
     ? {
       position: 'fixed' as const,
-      left: Math.min(pendingNode.screenX + 12, window.innerWidth - 264),
-      top: Math.min(pendingNode.screenY - 10, window.innerHeight - 130),
+      left: Math.min(pendingNode.screenX + 12, window.innerWidth - 272),
+      top: Math.min(pendingNode.screenY - 10, window.innerHeight - 210),
       zIndex: 9999,
     }
     : {}
@@ -136,8 +165,8 @@ function FlowEditor({ isGenerating, hasFlow, prompt }: FlowCanvasProps) {
   return (
     <div
       ref={containerRef}
-      className="relative rounded-xl overflow-hidden border border-gray-200"
-      style={{ height: 620, background: '#f4f6fb' }}
+      className="rounded-xl overflow-hidden border border-gray-200"
+      style={{ height: 720, background: '#fff' }}
     >
       {/* {hasFlow && !isGenerating && (
         <div className="absolute top-3 right-3 z-10 text-xs text-gray-400 bg-white/80 backdrop-blur-sm px-2.5 py-1 rounded-full border border-gray-200 select-none">
@@ -227,17 +256,27 @@ function FlowEditor({ isGenerating, hasFlow, prompt }: FlowCanvasProps) {
       {pendingNode && (
         <div
           style={inputStyle}
-          className="bg-white rounded-xl shadow-2xl border border-violet-200 p-3 w-60"
+          className="bg-white rounded-xl shadow-2xl border border-violet-200 p-3 w-64"
           onMouseDown={(e) => e.stopPropagation()}
         >
           <div className="flex items-center gap-2 mb-2.5">
-            <div className="w-6 h-6 rounded-lg bg-violet-100 flex items-center justify-center flex-shrink-0">
+            <div
+              className="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0"
+              style={{ background: `${pendingNode.sourceColor}18` }}
+            >
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
-                <path d="M12 5v14M5 12h14" stroke="#5534A5" strokeWidth="2.5" strokeLinecap="round" />
+                <path d="M12 5v14M5 12h14" stroke={pendingNode.sourceColor} strokeWidth="2.5" strokeLinecap="round" />
               </svg>
             </div>
             <span className="text-gray-700 text-xs font-semibold">New Node</span>
+            <div
+              className="ml-auto w-2.5 h-2.5 rounded-full flex-shrink-0"
+              style={{ background: pendingNode.sourceColor }}
+              title="Source color"
+            />
           </div>
+
+          {/* Node label */}
           <input
             ref={labelInputRef}
             type="text"
@@ -247,19 +286,72 @@ function FlowEditor({ isGenerating, hasFlow, prompt }: FlowCanvasProps) {
               if (e.key === 'Enter') handleCreateNode()
               if (e.key === 'Escape') handleCancelNode()
             }}
-            placeholder="Enter node label..."
+            placeholder="Node label *"
             className="w-full text-xs rounded-lg border border-gray-200 px-3 py-2 outline-none text-gray-800 placeholder-gray-400"
             style={{ fontFamily: 'inherit' }}
             onFocus={(e) => {
-              e.target.style.borderColor = '#5534A5'
-              e.target.style.boxShadow = '0 0 0 2px rgba(124,58,237,0.15)'
+              e.target.style.borderColor = pendingNode.sourceColor
+              e.target.style.boxShadow = `0 0 0 2px ${pendingNode.sourceColor}26`
             }}
             onBlur={(e) => {
               e.target.style.borderColor = '#e5e7eb'
               e.target.style.boxShadow = 'none'
             }}
           />
-          <div className="flex gap-1.5 mt-2">
+
+          {/* Description (optional) */}
+          <input
+            type="text"
+            value={newDescription}
+            onChange={(e) => setNewDescription(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') handleCreateNode()
+              if (e.key === 'Escape') handleCancelNode()
+            }}
+            placeholder="Description (optional)"
+            className="w-full text-xs rounded-lg border border-gray-200 px-3 py-2 outline-none text-gray-800 placeholder-gray-400 mt-1.5"
+            style={{ fontFamily: 'inherit' }}
+            onFocus={(e) => {
+              e.target.style.borderColor = pendingNode.sourceColor
+              e.target.style.boxShadow = `0 0 0 2px ${pendingNode.sourceColor}26`
+            }}
+            onBlur={(e) => {
+              e.target.style.borderColor = '#e5e7eb'
+              e.target.style.boxShadow = 'none'
+            }}
+          />
+
+          {/* Edge label (optional) */}
+          <div className="relative mt-1.5">
+            <input
+              type="text"
+              value={newEdgeLabel}
+              onChange={(e) => setNewEdgeLabel(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') handleCreateNode()
+                if (e.key === 'Escape') handleCancelNode()
+              }}
+              placeholder="Edge label (optional)"
+              className="w-full text-xs rounded-lg border border-gray-200 px-3 py-2 pl-7 outline-none text-gray-800 placeholder-gray-400"
+              style={{ fontFamily: 'inherit' }}
+              onFocus={(e) => {
+                e.target.style.borderColor = pendingNode.sourceColor
+                e.target.style.boxShadow = `0 0 0 2px ${pendingNode.sourceColor}26`
+              }}
+              onBlur={(e) => {
+                e.target.style.borderColor = '#e5e7eb'
+                e.target.style.boxShadow = 'none'
+              }}
+            />
+            <svg
+              className="absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              width="10" height="10" viewBox="0 0 24 24" fill="none"
+            >
+              <path d="M5 12h14M14 6l6 6-6 6" stroke={pendingNode.sourceColor} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
+
+          <div className="flex gap-1.5 mt-2.5">
             <button
               onClick={handleCancelNode}
               className="flex-1 py-1.5 text-xs font-medium text-gray-500 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors cursor-pointer"
@@ -272,7 +364,7 @@ function FlowEditor({ isGenerating, hasFlow, prompt }: FlowCanvasProps) {
               className="flex-1 py-1.5 text-xs font-semibold text-white rounded-lg transition-all cursor-pointer disabled:opacity-40"
               style={{
                 background: newLabel.trim()
-                  ? 'linear-gradient(135deg, #5534A5, #6d28d9)'
+                  ? `linear-gradient(135deg, ${pendingNode.sourceColor}, ${pendingNode.sourceColor}cc)`
                   : '#9ca3af',
               }}
             >

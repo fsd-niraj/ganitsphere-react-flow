@@ -22,24 +22,27 @@ export default function RuleIntelligencePage() {
   }
 
   return (
-    <div
-      className="min-h-screen flex items-center justify-center p-6"
-      style={{ background: '#0f0f1a' }}
-    >
-      <div
+    // <div
+    //   className="min-h-screen flex items-center justify-center p-6"
+    //   style={{ background: '#0f0f1a' }}
+    // >
+    <div>
+      {/* <div
         className="fixed inset-0 pointer-events-none"
         style={{
           background:
             'radial-gradient(ellipse 60% 40% at 50% 0%, rgba(109,40,217,0.12) 0%, transparent 70%)',
         }}
-      />
+      /> */}
 
-      <div className="relative w-full max-w-6xl">
-        <div className="bg-white rounded-2xl shadow-2xl overflow-hidden">
+      {/* <div className="relative w-full max-w-6xl"> */}
+      <div className="">
+        {/* <div className="bg-white rounded-2xl shadow-2xl overflow-hidden"> */}
+        <div className="">
           <Navbar onCreateRule={() => setIsModalOpen(true)} />
 
           <div
-            className="px-6 pb-6 pt-5"
+            className="p-5"
             style={{ background: '#f7f8fc' }}
           >
             <div className="flex items-center justify-between mb-4">
